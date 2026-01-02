@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>House Price Prediction</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="container">
+        <h1>🏠 House Price Prediction</h1>
+        <p class="subtitle">Predict house prices using Machine Learning</p>
+
+        <form id="predictForm">
+            <input type="number" step="any" placeholder="Median Income" id="MedInc" required>
+            <input type="number" step="any" placeholder="House Age" id="HouseAge" required>
+            <input type="number" step="any" placeholder="Average Rooms" id="AveRooms" required>
+            <input type="number" step="any" placeholder="Average Bedrooms" id="AveBedrms" required>
+            <input type="number" step="any" placeholder="Population" id="Population" required>
+            <input type="number" step="any" placeholder="Average Occupancy" id="AveOccup" required>
+            <input type="number" step="any" placeholder="Latitude" id="Latitude" required>
+            <input type="number" step="any" placeholder="Longitude" id="Longitude" required>
+
+            <button type="submit">🔮 Predict Price</button>
+        </form>
+
+        <div id="resultBox" class="hidden">
+            <h2>Estimated Price</h2>
+            <p id="result"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById("predictForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        MedInc: parseFloat(document.getElementById("MedInc").value),
+        HouseAge: parseFloat(document.getElementById("HouseAge").value),
+        AveRooms: parseFloat(document.getElementById("AveRooms").value),
+        AveBedrms: parseFloat(document.getElementById("AveBedrms").value),
+        Population: parseFloat(document.getElementById("Population").value),
+        AveOccup: parseFloat(document.getElementById("AveOccup").value),
+        Latitude: parseFloat(document.getElementById("Latitude").value),
+        Longitude: parseFloat(document.getElementById("Longitude").value)
+    };
+
+    const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    document.getElementById("resultBox").classList.remove("hidden");
+    document.getElementById("result").innerText =
+        "₹ " + result.predicted_price.toLocaleString();
+});
+</script>
+
+</body>
+</html>
